@@ -1,0 +1,88 @@
+table Knowledge
+	lineageTag: 9f46a377-8c6d-512f-8cd9-0e632208ae43
+
+	column Id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Id
+		lineageTag: d1f149a0-ab8c-50c9-b7a9-55654f7ec97c
+
+		annotation SummarizationSetBy = User
+
+	column Dataset
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Dataset
+		lineageTag: b88ff0ab-4719-5f04-90ac-a696969b80a1
+
+		annotation SummarizationSetBy = User
+
+	column Entity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Entity
+		lineageTag: 9e08b02d-9546-54d3-83e3-2060543ac71c
+
+		annotation SummarizationSetBy = User
+
+	column EntityAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EntityAR
+		lineageTag: bc1b171a-56b5-59ed-8c34-c0e7757f3515
+
+		annotation SummarizationSetBy = User
+
+	column Attr
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Attr
+		lineageTag: 5f62d5f6-7642-5e7d-8eed-b20deb060c4c
+
+		annotation SummarizationSetBy = User
+
+	column Period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Period
+		lineageTag: c6051119-4013-587b-a511-55550862c386
+
+		annotation SummarizationSetBy = User
+
+	column Value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Value
+		lineageTag: d95f5a6b-6a08-52a2-892c-cbc85dabff97
+
+		annotation SummarizationSetBy = User
+
+	column Unit
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Unit
+		lineageTag: 42336120-1561-5711-bc75-58ae9a8ccf05
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+		lineageTag: 14abe218-58da-5f41-94d2-9403a3778a3e
+
+		annotation SummarizationSetBy = User
+
+	partition Knowledge = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Knowledge",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Id", Int64.Type}, {"Dataset", type text}, {"Entity", type text}, {"EntityAR", type text}, {"Attr", type text}, {"Period", type text}, {"Value", type number}, {"Unit", type text}, {"Source", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

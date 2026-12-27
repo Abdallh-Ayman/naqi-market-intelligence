@@ -1,0 +1,40 @@
+table Feed
+	lineageTag: f15aa4db-9044-53e1-a7bf-22a14d135c17
+
+	column Dataset
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Dataset
+		lineageTag: 4a200146-7966-5f0d-82af-da1e4c3a1fca
+
+		annotation SummarizationSetBy = User
+
+	column Seq
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Seq
+		lineageTag: 62bb9d10-518c-5e04-90fc-a50393b24fac
+
+		annotation SummarizationSetBy = User
+
+	column Json
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Json
+		lineageTag: 2501c16c-8865-5637-8c4e-2c753ac8e3d9
+
+		annotation SummarizationSetBy = User
+
+	partition Feed = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Feed",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Dataset", type text}, {"Seq", Int64.Type}, {"Json", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

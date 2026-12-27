@@ -1,0 +1,26 @@
+{
+  "visual": {
+    "name": "naqiPulse",
+    "displayName": "Naqi Market Intelligence",
+    "guid": "naqiPulse9B4E7C120FA34D82A61943E8C110902C",
+    "visualClassName": "Visual",
+    "version": "1.0.0.0",
+    "description": "Naqi Water Market Intelligence: interactive portal page, Saudi 13-region map, 6-model SAR forecast chart, numbered insight notes, and bilingual Ask AI gateway.",
+    "supportUrl": "https://www.naqi.sa/",
+    "gitHubUrl": "https://www.naqi.sa/"
+  },
+  "apiVersion": "5.11.1",
+  "author": {
+    "name": "Naqi Analytics",
+    "email": "analytics@naqi.sa"
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "1.0.0.0"
+}

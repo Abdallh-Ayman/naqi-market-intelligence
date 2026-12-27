@@ -1,0 +1,15 @@
+numpy
+pandas
+openpyxl
+scipy
+statsmodels
+pillow
+playwright
+fastapi
+uvicorn
+httpx
+pydantic
+pythonnet
+mcp
+tiktoken
+openai

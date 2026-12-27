@@ -1,0 +1,33 @@
+table TrendMetric
+	lineageTag: b8369745-4657-5258-8f5e-26a8c44a1718
+
+	column Metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Metric
+		sortByColumn: Ord
+		lineageTag: 49173eeb-5ee5-52bd-9857-f7f429352499
+
+		annotation SummarizationSetBy = User
+
+	column Ord
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ord
+		lineageTag: 5a6fdc0d-faf6-557d-83b9-cb2e41247cd4
+
+		annotation SummarizationSetBy = User
+
+	partition TrendMetric = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="TrendMetric",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Metric", type text}, {"Ord", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

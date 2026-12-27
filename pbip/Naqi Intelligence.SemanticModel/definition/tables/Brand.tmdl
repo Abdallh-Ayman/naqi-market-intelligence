@@ -1,0 +1,167 @@
+table Brand
+	lineageTag: 852d4cc0-9e21-5801-8a4c-283ed03f5dba
+
+	measure 'Category Leader' =
+			VAR t = ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@s", [Share of Search] )
+			RETURN MAXX ( TOPN ( 1, t, [@s], DESC ), Brand[Brand] )
+		lineageTag: e41d0e83-78a3-50cc-8de3-30e23bebc6b3
+
+	measure 'Leader National Share' = MAXX ( VALUES ( Brand[Brand] ), [Share of Search] )
+		formatString: 0.0%
+		lineageTag: e59214e1-77af-5662-87f1-8d58c688a71c
+
+	measure 'Regions Led' =
+			VAR top1 = [Category Leader]
+			RETURN COUNTROWS ( FILTER ( VALUES ( Governorate[GovCode] ), [Leader] = top1 ) ) & " of 13"
+		lineageTag: c3b74cca-b6ad-5264-a1ba-fa082ffbe1fb
+
+	measure 'Search Growth' = DIVIDE ( [Interest Last 12M], [Interest 2021] )
+		formatString: 0.0
+		lineageTag: 10fa909f-a953-5729-abfd-cb5fb3e4c49a
+
+	measure 'Category Leader Color' = LOOKUPVALUE ( Brand[Tone], Brand[Brand], [Category Leader] )
+		lineageTag: e0c20256-1546-5419-854e-54eadd23ce71
+
+	measure 'Category Runner' =
+			VAR t = ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@s", [Share of Search] )
+			RETURN MINX ( TOPN ( 1, TOPN ( 2, t, [@s], DESC ), [@s], ASC ), Brand[Brand] )
+		lineageTag: dbd45df1-b66a-50c7-bcbb-38487c381d70
+
+	measure 'Fastest Grower' =
+			VAR t = FILTER ( ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@g", [Search Growth] ), NOT ISBLANK ( [@g] ) )
+			RETURN MAXX ( TOPN ( 1, t, [@g], DESC ), Brand[Brand] ) & " · " & FORMAT ( MAXX ( t, [@g] ), "0.0" ) & "x"
+		lineageTag: e781ec34-43a2-53ca-a529-f9681f33a788
+
+	measure 'Search Insight' =
+			VAR s = [Leader National Share]
+			RETURN [Category Leader] & " holds " & FORMAT ( s, "0%" ) & " of demand in its category over the last 12 months and leads "
+			    & [Regions Led] & " Saudi regions; " & [Category Runner] & " is the runner-up. Values are simulated for demonstration."
+		lineageTag: 749aeb65-f848-53ef-85e8-52a91d4e0b6f
+
+	column Brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Brand
+		sortByColumn: Sort
+		lineageTag: 7dd18fad-8983-523c-8588-ae6b7a6f17a2
+
+		annotation SummarizationSetBy = User
+
+	column BrandAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: BrandAR
+		lineageTag: 642312b3-0f6a-52ce-896e-94c81c8db33a
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+		sortByColumn: CategorySort
+		lineageTag: 3c6a9308-b785-562e-beb6-adbb74b35ff9
+
+		annotation SummarizationSetBy = User
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: f1c916c8-e55f-57aa-adfa-d151fc85574a
+
+		annotation SummarizationSetBy = User
+
+	column Origin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Origin
+		lineageTag: 40cef48d-9261-5abc-ab55-c1090fb21145
+
+		annotation SummarizationSetBy = User
+
+	column Color
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Color
+		lineageTag: 7eacef39-007a-5fd8-bef9-aa2712c0e011
+
+		annotation SummarizationSetBy = User
+
+	column Shape
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Shape
+		lineageTag: 60074608-6671-5197-ae49-3679a02b13f9
+
+		annotation SummarizationSetBy = User
+
+	column Sort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Sort
+		lineageTag: 650b5966-cf55-546a-8bb1-982a749d9e29
+
+		annotation SummarizationSetBy = User
+
+	column CategoryAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CategoryAR
+		lineageTag: eb326f8e-67d2-5c94-918a-d2d6e6906f99
+
+		annotation SummarizationSetBy = User
+
+	column ShareOfSearch12M
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ShareOfSearch12M
+		lineageTag: 4958581f-22fb-520c-8106-91abb883a003
+
+		annotation SummarizationSetBy = User
+
+	column Interest2021
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Interest2021
+		lineageTag: d9dc0a6c-686a-51f5-bb92-4e8f8c3a68c3
+
+		annotation SummarizationSetBy = User
+
+	column InterestLast12M
+		dataType: double
+		summarizeBy: none
+		sourceColumn: InterestLast12M
+		lineageTag: 3cbd6c72-bea4-5567-a9ac-5a3a8b56ce92
+
+		annotation SummarizationSetBy = User
+
+	column CategorySort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CategorySort
+		lineageTag: ddbfac6f-3f16-5a89-9419-90afbc52838a
+
+		annotation SummarizationSetBy = User
+
+	column Tone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tone
+		lineageTag: db59601b-1961-5644-a41f-8021e1928ce6
+
+		annotation SummarizationSetBy = User
+
+	partition Brand = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Brand",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Brand", type text}, {"BrandAR", type text}, {"Category", type text}, {"Company", type text}, {"Origin", type text}, {"Color", type text}, {"Shape", type text}, {"Sort", Int64.Type}, {"CategoryAR", type text}, {"ShareOfSearch12M", type number}, {"Interest2021", type number}, {"InterestLast12M", type number}, {"CategorySort", Int64.Type}, {"Tone", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

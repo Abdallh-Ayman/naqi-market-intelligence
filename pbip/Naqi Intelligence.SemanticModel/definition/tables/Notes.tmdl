@@ -1,0 +1,97 @@
+table Notes
+	lineageTag: 892eea9f-8f70-5088-8d34-251222ec0cf0
+
+	measure 'Show Note' =
+			VAR cat = SELECTEDVALUE ( Brand[Category] )
+			VAR co = SELECTEDVALUE ( 'Company'[Company] )
+			VAR nc = SELECTEDVALUE ( 'Notes'[Category] )
+			VAR nco = SELECTEDVALUE ( 'Notes'[Company] )
+			RETURN IF ( ( nc = "" || nc = cat ) && ( nco = "" || nco = co ), 1 )
+		formatString: 0
+		lineageTag: 2e2f6c6f-dd30-5f8f-af9b-2aa0dba0781b
+
+	column Page
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Page
+		lineageTag: 7b15c15d-b24a-5b1d-afc9-05978eb2bcf0
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+		lineageTag: 63558e0e-4796-51e6-8b4a-35b5468febbf
+
+		annotation SummarizationSetBy = User
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: 52064789-47a2-5c49-b629-6d3b3066d9f7
+
+		annotation SummarizationSetBy = User
+
+	column Ord
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ord
+		lineageTag: 3264a496-b3f9-55a8-83f1-3d86bdd44202
+
+		annotation SummarizationSetBy = User
+
+	column Tone
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Tone
+		lineageTag: 9c152898-4ca9-5ae1-a029-cbe9b19123e3
+
+		annotation SummarizationSetBy = User
+
+	column Title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Title
+		lineageTag: cdc75354-8f63-52d9-86ff-97983ecddaef
+
+		annotation SummarizationSetBy = User
+
+	column TitleAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: TitleAR
+		lineageTag: 6d898164-3fba-527b-a13d-51e42c5b6781
+
+		annotation SummarizationSetBy = User
+
+	column Body
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Body
+		lineageTag: 278a6288-24b9-5841-8d57-3a22a9eab789
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+		lineageTag: 1f29b598-9a04-50f2-9c0a-a6e185ceb5ec
+
+		annotation SummarizationSetBy = User
+
+	partition Notes = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Notes",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Page", type text}, {"Category", type text}, {"Company", type text}, {"Ord", Int64.Type}, {"Tone", type text}, {"Title", type text}, {"TitleAR", type text}, {"Body", type text}, {"Source", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

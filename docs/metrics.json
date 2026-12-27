@@ -1,0 +1,47 @@
+{
+  "tables": 18,
+  "rows": 3970,
+  "demand_leaders": {
+    "Water Purifiers": "Naqi Silver Q 37.0%",
+    "After-Sales & Channels": "Naqi App & Web 32.8%"
+  },
+  "forecast": {
+    "Periodic Maintenance": {
+      "ensemble_mape": 0.6,
+      "mase": 0.04,
+      "band_80": "20 of 20",
+      "sar_2027_m": 182.2,
+      "growth_2027_pct": 28.0,
+      "real_growth_2027_pct": 24.9
+    },
+    "Commercial & Air": {
+      "ensemble_mape": 0.8,
+      "mase": 0.07,
+      "band_80": "19 of 20",
+      "sar_2027_m": 58.8,
+      "growth_2027_pct": 20.5,
+      "real_growth_2027_pct": 17.5
+    },
+    "Home RO Systems": {
+      "ensemble_mape": 1.1,
+      "mase": 0.12,
+      "band_80": "20 of 20",
+      "sar_2027_m": 205.7,
+      "growth_2027_pct": 13.3,
+      "real_growth_2027_pct": 10.5
+    },
+    "Smart Dispensers": {
+      "ensemble_mape": 1.3,
+      "mase": 0.12,
+      "band_80": "14 of 20",
+      "sar_2027_m": 80.0,
+      "growth_2027_pct": 21.8,
+      "real_growth_2027_pct": 18.8
+    }
+  },
+  "best_ensemble_mape": "0.6%",
+  "routing": "42/42",
+  "measures": 78,
+  "relationships": 8,
+  "pages": 5
+}

@@ -1,0 +1,64 @@
+table Revenue_FY
+	lineageTag: c229e6b5-760e-5ae4-be3d-ec4e94b2f53f
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: 947de786-2a8f-5022-9258-fe5fbe61d5dd
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+		lineageTag: f92b62e4-b6a2-58f9-a035-f46db39bac07
+
+		annotation SummarizationSetBy = User
+
+	column RevenueSAR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RevenueSAR
+		lineageTag: dc1beac1-1481-584a-bd68-15700b040cdc
+
+		annotation SummarizationSetBy = User
+
+	column FX
+		dataType: double
+		summarizeBy: none
+		sourceColumn: FX
+		lineageTag: d78bdc6d-5003-592a-9457-67ceeec2a5f3
+
+		annotation SummarizationSetBy = User
+
+	column Basis
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Basis
+		lineageTag: 0d87fdcc-ab14-5b3c-8d23-6cfea7006bce
+
+		annotation SummarizationSetBy = User
+
+	column RevenueUSD
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RevenueUSD
+		lineageTag: 9bea36df-4a54-5e82-8da3-c38c2a21bd25
+
+		annotation SummarizationSetBy = User
+
+	partition Revenue_FY = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Revenue_FY",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Company", type text}, {"Year", Int64.Type}, {"RevenueSAR", type number}, {"FX", type number}, {"Basis", type text}, {"RevenueUSD", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

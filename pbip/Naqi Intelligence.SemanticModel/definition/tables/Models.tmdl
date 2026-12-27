@@ -1,0 +1,71 @@
+table Models
+	lineageTag: f088ed8d-5833-520d-a098-b8d2a0a5c6b7
+
+	measure 'Holdout Error' = DIVIDE ( SUM ( 'Models'[MAPE_Holdout] ), 100 )
+		formatString: 0.0%
+		lineageTag: 9366dd89-b181-57a6-ac21-6d184e18d3ef
+
+	measure 'Selection Error' = DIVIDE ( SUM ( 'Models'[MAPE_Select] ), 100 )
+		formatString: 0.0%
+		lineageTag: c987fc1d-1df7-5267-8bcc-336903718b49
+
+	measure 'Ensemble Weight' = SUM ( 'Models'[Weight] )
+		formatString: 0%
+		lineageTag: 6d55ab7d-de86-5309-9df7-3002cd259ae3
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: 191dfbb4-d0f3-5ce2-8657-09ef852f20c8
+
+		annotation SummarizationSetBy = User
+
+	column Model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model
+		lineageTag: 1e63e25f-7834-53a1-b5ac-7261331d20b3
+
+		annotation SummarizationSetBy = User
+
+	column MAPE_Select
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: MAPE_Select
+		lineageTag: 728526e2-22e3-5c37-846c-50d056498658
+
+		annotation SummarizationSetBy = User
+
+	column MAPE_Holdout
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: MAPE_Holdout
+		lineageTag: 4815e561-3a2d-5c43-b752-c68f9097b772
+
+		annotation SummarizationSetBy = User
+
+	column Weight
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Weight
+		lineageTag: 3190cb3d-7879-587a-a08a-c877c2ef2814
+
+		annotation SummarizationSetBy = User
+
+	partition Models = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Models",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Company", type text}, {"Model", type text}, {"MAPE_Select", type number}, {"MAPE_Holdout", type number}, {"Weight", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

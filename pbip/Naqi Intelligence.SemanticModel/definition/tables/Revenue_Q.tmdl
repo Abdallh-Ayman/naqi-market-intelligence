@@ -1,0 +1,265 @@
+table Revenue_Q
+	lineageTag: 3ce3a6cd-c86d-5dd8-965f-631d296a5368
+
+	measure 'Actual (SAR M)' = SUM ( Revenue_Q[RevenueSAR] )
+		formatString: #,0.0
+		lineageTag: 7ca6c30b-7099-5c0c-aaec-6ba951ceefbb
+
+	measure 'Ensemble Forecast' = SUM ( Revenue_Q[ForecastSAR] )
+		formatString: #,0.0
+		lineageTag: 7b1d48ad-33d5-583d-a7f9-c442077881c3
+
+	measure 'Low 80%' = SUM ( Revenue_Q[Lo80] )
+		formatString: #,0.0
+		lineageTag: af372996-fd7d-5e63-b20a-dd4a92394c0d
+
+	measure 'High 80%' = SUM ( Revenue_Q[Hi80] )
+		formatString: #,0.0
+		lineageTag: 808c6a8f-d11f-5f81-8156-d71faa42b33e
+
+	measure 'Backtest (SAR M)' = SUM ( Revenue_Q[BacktestSAR] )
+		formatString: #,0.0
+		lineageTag: 9ec9fee5-4909-5f29-9e53-9d554689b666
+
+	measure 'Real (2021 prices)' = SUM ( Revenue_Q[RealSAR] )
+		formatString: #,0.0
+		lineageTag: 4cee26fc-4613-526c-a52f-949e3c1d8ab3
+
+	measure 'Forecast Low' = SUM ( Revenue_Q[ForecastLow] )
+		formatString: #,0.0
+		lineageTag: 7cb36176-2c91-50f2-a0f1-c794747c7cf0
+
+	measure 'Forecast High' = SUM ( Revenue_Q[ForecastHigh] )
+		formatString: #,0.0
+		lineageTag: 6725ad09-65c6-56d0-9659-2bc78e74afec
+
+	measure 'Scenario Forecast' = SWITCH ( SELECTEDVALUE ( 'Scenario'[Ord], 2 ), 1, [Forecast Low], 3, [Forecast High], [Ensemble Forecast] )
+		formatString: #,0.0
+		lineageTag: 0bf82286-f8d2-50c0-8c67-2ac5dc798246
+
+	measure 'Scenario 2027 (SAR M)' = CALCULATE ( [Scenario Forecast], Revenue_Q[Year] = 2027 )
+		formatString: #,0.0
+		lineageTag: 96c4046c-70b5-577d-97d3-def22605eece
+
+	measure 'Actual (backtest quarters)' = IF ( NOT ISBLANK ( [Backtest (SAR M)] ), [Actual (SAR M)] )
+		formatString: #,0.0
+		lineageTag: 4c7089b0-d628-5ef8-ae8a-969a809d4014
+
+	measure 'Backtest Error' = DIVIDE ( [Backtest (SAR M)] - [Actual (backtest quarters)], [Actual (backtest quarters)] )
+		formatString: +0.0%;-0.0%
+		lineageTag: 13075403-6ed7-521e-a295-e47d4929d9ca
+
+	measure 'Seasonal naive path' = SUM ( Revenue_Q[Seasonal naive] )
+		formatString: #,0.0
+		lineageTag: b76c6e2b-ba0e-51b5-bb97-fd2b45a53deb
+
+	measure 'Naive + drift path' = SUM ( Revenue_Q[Seasonal naive + drift] )
+		formatString: #,0.0
+		lineageTag: 9e39cbee-53da-5b59-aebc-7657410f8fd3
+
+	measure 'Holt-Winters path' = SUM ( Revenue_Q[Holt-Winters (ETS)] )
+		formatString: #,0.0
+		lineageTag: ed08d3f4-79e8-58e7-9fd7-5e25deadc243
+
+	measure 'Theta path' = SUM ( Revenue_Q[Theta] )
+		formatString: #,0.0
+		lineageTag: 71250731-5dfc-5be8-a9b9-898b92296041
+
+	measure 'SARIMA path' = SUM ( Revenue_Q[SARIMA] )
+		formatString: #,0.0
+		lineageTag: 949ac400-d4ac-5f81-86ff-129a76cc5c5a
+
+	measure 'OLS path' = SUM ( Revenue_Q[Trend + season OLS] )
+		formatString: #,0.0
+		lineageTag: 5db5e229-8a64-5baf-b80f-76eb04d7454a
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: d2ddac3b-0e08-5600-96a3-e631f7ee815c
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+		lineageTag: f9649a6c-f27f-5c21-89b5-b033e785ea9f
+
+		annotation SummarizationSetBy = User
+
+	column QuarterEnd
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: QuarterEnd
+		lineageTag: f57fa54f-9693-5ef0-94a6-82954f748e03
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+		lineageTag: 61539979-6465-5b69-ab17-f0aa1dbb920f
+
+		annotation SummarizationSetBy = User
+
+	column RevenueSAR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RevenueSAR
+		lineageTag: 670740ad-fc87-579e-9a33-3efdeb00cf9b
+
+		annotation SummarizationSetBy = User
+
+	column BacktestSAR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: BacktestSAR
+		lineageTag: d5a3d0f1-f273-5ec9-940d-882c472d5237
+
+		annotation SummarizationSetBy = User
+
+	column ForecastSAR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastSAR
+		lineageTag: e6591c65-196d-59ae-96d5-5fd57dfa41fa
+
+		annotation SummarizationSetBy = User
+
+	column Lo80
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Lo80
+		lineageTag: d85baefc-fed3-519b-9914-cf8a50e5f338
+
+		annotation SummarizationSetBy = User
+
+	column Hi80
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Hi80
+		lineageTag: 566b28c9-f0f1-5fc4-85e8-ded6b2317971
+
+		annotation SummarizationSetBy = User
+
+	column FX
+		dataType: double
+		summarizeBy: none
+		sourceColumn: FX
+		lineageTag: 4f8880e2-44fe-5146-b343-96249d9c87f6
+
+		annotation SummarizationSetBy = User
+
+	column ActualUSD
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ActualUSD
+		lineageTag: d6e5ac32-7206-5595-854a-8494f56528f9
+
+		annotation SummarizationSetBy = User
+
+	column ForecastUSD
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastUSD
+		lineageTag: dbbdfc20-bbba-50fc-bdf8-d1f61a614f15
+
+		annotation SummarizationSetBy = User
+
+	column 'Seasonal naive'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Seasonal naive
+		lineageTag: 8354b504-6f75-5cc8-8ee9-afbbb23f56f0
+
+		annotation SummarizationSetBy = User
+
+	column 'Seasonal naive + drift'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Seasonal naive + drift
+		lineageTag: ba710792-8a40-55a5-aafc-fa5e3d4a3ca5
+
+		annotation SummarizationSetBy = User
+
+	column 'Holt-Winters (ETS)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Holt-Winters (ETS)
+		lineageTag: 86984543-53b4-5c85-bf0f-932946214721
+
+		annotation SummarizationSetBy = User
+
+	column Theta
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Theta
+		lineageTag: 0dd74201-6b5a-59e4-98c6-2906c426b708
+
+		annotation SummarizationSetBy = User
+
+	column SARIMA
+		dataType: double
+		summarizeBy: none
+		sourceColumn: SARIMA
+		lineageTag: 302e4cf2-127b-52be-a4aa-1b34b30fe18e
+
+		annotation SummarizationSetBy = User
+
+	column 'Trend + season OLS'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Trend + season OLS
+		lineageTag: fe40589b-bd3b-5311-8e96-65cc96cdff23
+
+		annotation SummarizationSetBy = User
+
+	column CPI
+		dataType: double
+		summarizeBy: none
+		sourceColumn: CPI
+		lineageTag: e2ca904d-f0b4-5d29-ba05-b0152d320617
+
+		annotation SummarizationSetBy = User
+
+	column RealSAR
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RealSAR
+		lineageTag: c01b4204-d0d7-502c-a5c4-6ba178031d77
+
+		annotation SummarizationSetBy = User
+
+	column ForecastLow
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastLow
+		lineageTag: 4439f4a8-5675-5418-a2e2-7e0238a4b0be
+
+		annotation SummarizationSetBy = User
+
+	column ForecastHigh
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ForecastHigh
+		lineageTag: b20c0cd6-6239-5ef8-ac9f-bfe7fefef3bf
+
+		annotation SummarizationSetBy = User
+
+	partition Revenue_Q = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Revenue_Q",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Company", type text}, {"Quarter", type text}, {"QuarterEnd", type date}, {"Year", Int64.Type}, {"RevenueSAR", type number}, {"BacktestSAR", type number}, {"ForecastSAR", type number}, {"Lo80", type number}, {"Hi80", type number}, {"FX", type number}, {"ActualUSD", type number}, {"ForecastUSD", type number}, {"Seasonal naive", type number}, {"Seasonal naive + drift", type number}, {"Holt-Winters (ETS)", type number}, {"Theta", type number}, {"SARIMA", type number}, {"Trend + season OLS", type number}, {"CPI", type number}, {"RealSAR", type number}, {"ForecastLow", type number}, {"ForecastHigh", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

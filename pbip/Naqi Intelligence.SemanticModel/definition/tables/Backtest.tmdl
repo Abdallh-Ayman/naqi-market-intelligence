@@ -1,0 +1,119 @@
+table Backtest
+	lineageTag: fea68646-e523-5565-a0af-68ea28bf221d
+
+	measure 'Horizon Error' = AVERAGE ( 'Backtest'[APE] )
+		formatString: 0.0%
+		lineageTag: 24548a3b-60ce-567b-b62c-088e7d1dab3f
+
+	measure 'Backtest Actual' = SUM ( 'Backtest'[Actual] )
+		formatString: #,0.0
+		lineageTag: fdee23dd-a816-51fd-9456-03298bf2f057
+
+	measure 'Backtest Forecast' = SUM ( 'Backtest'[Forecast] )
+		formatString: #,0.0
+		lineageTag: 40e638b8-c3d7-59aa-a6fd-6c4bc9ac7119
+
+	measure 'Band Low' = SUM ( 'Backtest'[Lo80] )
+		formatString: #,0.0
+		lineageTag: c2de105d-2a91-53d0-b639-734c5c5b44b3
+
+	measure 'Band High' = SUM ( 'Backtest'[Hi80] )
+		formatString: #,0.0
+		lineageTag: ada17bad-6b62-5b1e-ad21-085e78dfad4f
+
+	measure 'In Band' = IF ( HASONEVALUE ( 'Backtest'[Quarter] ), IF ( SUM ( 'Backtest'[Inside] ) = 1, "✓ inside", "✗ outside" ) )
+		lineageTag: 9fac2a13-8227-5133-ac78-9c1dcb4e7f13
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		lineageTag: 5c4cdcbf-ec00-5722-8561-4b8a43c29535
+
+		annotation SummarizationSetBy = User
+
+	column Origin
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Origin
+		lineageTag: eedf7516-beec-54b4-a67a-4ac7449a4f16
+
+		annotation SummarizationSetBy = User
+
+	column Horizon
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Horizon
+		lineageTag: 359930e5-aa24-59ee-9a3d-ec8e378b31ea
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+		lineageTag: 89172688-49eb-5462-827b-76cba306dff6
+
+		annotation SummarizationSetBy = User
+
+	column Actual
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Actual
+		lineageTag: 77edf9b5-42f4-5e81-b1c3-e04467c7c8f7
+
+		annotation SummarizationSetBy = User
+
+	column Forecast
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast
+		lineageTag: 868a61aa-395c-5f40-ba0e-e007319cca6d
+
+		annotation SummarizationSetBy = User
+
+	column Lo80
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Lo80
+		lineageTag: b08a36bf-1bcd-5beb-bb8a-ae4aac96af66
+
+		annotation SummarizationSetBy = User
+
+	column Hi80
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Hi80
+		lineageTag: 805a325d-be7a-502f-9aec-09e4d2c9ecea
+
+		annotation SummarizationSetBy = User
+
+	column Inside
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Inside
+		lineageTag: 11f3ac0a-0141-5255-b863-f99925a5e677
+
+		annotation SummarizationSetBy = User
+
+	column APE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: APE
+		lineageTag: 0b3ac8c1-09c2-5dc9-8fae-088e55da06cb
+
+		annotation SummarizationSetBy = User
+
+	partition Backtest = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Backtest",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Company", type text}, {"Origin", type text}, {"Horizon", Int64.Type}, {"Quarter", type text}, {"Actual", type number}, {"Forecast", type number}, {"Lo80", type number}, {"Hi80", type number}, {"Inside", Int64.Type}, {"APE", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

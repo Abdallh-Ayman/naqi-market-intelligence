@@ -1,0 +1,100 @@
+table SearchGeo
+	lineageTag: cf3d67e4-a030-59c5-bdd1-edc63599a990
+
+	measure 'Geo Share' = AVERAGE ( SearchGeo[Share] )
+		formatString: 0%
+		lineageTag: 97c068e8-5736-5a28-aac7-c36f694bd9d5
+
+	measure 'Leader Share' = MAXX ( VALUES ( Brand[Brand] ), [Geo Share] )
+		formatString: 0%
+		lineageTag: d827ed3f-9b49-5c7d-a25c-c914927295ca
+
+	measure Leader =
+			VAR t = FILTER ( ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@s", [Geo Share] ), NOT ISBLANK ( [@s] ) )
+			RETURN MAXX ( TOPN ( 1, t, [@s], DESC ), Brand[Brand] )
+		lineageTag: 1545c81a-a52f-56eb-b9fd-a2002aee9854
+
+	measure 'Leader Color' = LOOKUPVALUE ( Brand[Tone], Brand[Brand], [Leader] )
+		lineageTag: 29dc70ce-e930-50bd-916b-818e1ae1dfcc
+
+	measure 'Runner Share' =
+			VAR t = ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@s", [Geo Share] )
+			VAR best = MAXX ( t, [@s] )
+			RETURN MAXX ( FILTER ( t, [@s] < best ), [@s] )
+		formatString: 0%
+		lineageTag: 167ab27e-a51f-56f0-8f52-fc04fbe76c63
+
+	measure 'Runner Up' =
+			VAR t = ADDCOLUMNS ( VALUES ( Brand[Brand] ), "@s", [Geo Share] )
+			VAR r = [Runner Share]
+			RETURN MAXX ( FILTER ( t, [@s] = r ), Brand[Brand] )
+		lineageTag: 23136848-4ed3-5a19-8cdb-568c67e897bf
+
+	measure 'Focus Brand' = IF ( HASONEVALUE ( Brand[Brand] ), VALUES ( Brand[Brand] ) )
+		lineageTag: 07b65d2d-7eb3-5088-bac0-cae8c383b9c0
+
+	measure 'Focus Share' = IF ( HASONEVALUE ( Brand[Brand] ), [Geo Share] )
+		formatString: 0%
+		lineageTag: f557a710-2ffe-58a1-8feb-76dcbe0da5b2
+
+	measure 'Focus Color' = IF ( HASONEVALUE ( Brand[Brand] ), VALUES ( Brand[Tone] ) )
+		lineageTag: a45e7a5c-64dd-5ffa-a2d7-8872e38e0d59
+
+	measure 'Lead Margin' = [Leader Share] - [Runner Share]
+		formatString: +0%;-0%
+		lineageTag: 63b9ba0f-700d-5b62-af57-2375b2c61746
+
+	measure 'App Share' = CALCULATE ( [Geo Share], Brand[Brand] = "Naqi App & Web" )
+		formatString: 0%
+		lineageTag: c68a8eaf-3240-50e5-b908-f81c0a62c98d
+
+	measure 'SLA Share' = CALCULATE ( [Geo Share], Brand[Brand] = "Periodic Maintenance" )
+		formatString: 0%
+		lineageTag: debff821-d105-540a-9210-e2752f7a8ffc
+
+	column GovCode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GovCode
+		lineageTag: f2d1cbf4-8628-59ba-aae2-9689f386bfb4
+
+		annotation SummarizationSetBy = User
+
+	column Brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Brand
+		lineageTag: 86da87c8-da84-5006-833d-37acb4895c6a
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+		lineageTag: a7abc8a4-a747-5849-8ed4-888f1796f2f7
+
+		annotation SummarizationSetBy = User
+
+	column Share
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: Share
+		lineageTag: e2793805-f772-5916-85f3-a14cddf55df5
+
+		annotation SummarizationSetBy = User
+
+	partition SearchGeo = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="SearchGeo",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"GovCode", type text}, {"Brand", type text}, {"Category", type text}, {"Share", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

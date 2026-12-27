@@ -1,0 +1,106 @@
+table Governorate
+	lineageTag: 1c0ea688-7ecc-5778-97a0-d1c2373116d7
+
+	measure 'Urban Consumers (M)' = DIVIDE ( SUM ( Governorate[UrbanPop] ), 1000000 )
+		formatString: 0.0
+		lineageTag: fda72707-5ce3-576a-a341-6776ac18d1d0
+
+	measure 'Population (M)' = DIVIDE ( SUM ( Governorate[Population] ), 1000000 )
+		formatString: 0.0
+		lineageTag: b8a94b84-3582-53a9-96fe-6321e2517c71
+
+	column GovCode
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GovCode
+		lineageTag: 96bc3f31-5374-5bf0-b81f-052f0a180765
+
+		annotation SummarizationSetBy = User
+
+	column Governorate
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Governorate
+		lineageTag: acb4bb4f-de39-58e3-b276-0ff91e450359
+
+		annotation SummarizationSetBy = User
+
+	column GovernorateAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GovernorateAR
+		lineageTag: c673bd8e-79cc-5f72-b7bb-af5cff21af46
+
+		annotation SummarizationSetBy = User
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+		lineageTag: 66073050-10fe-5a00-991e-3e2c25797726
+
+		annotation SummarizationSetBy = User
+
+	column Population
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Population
+		lineageTag: a55eb68f-5b03-5a7c-b559-8302cfa164b4
+
+		annotation SummarizationSetBy = User
+
+	column UrbanPct
+		dataType: double
+		summarizeBy: none
+		sourceColumn: UrbanPct
+		lineageTag: 50cd8bc9-14fc-5593-902f-3550e3bb1e17
+
+		annotation SummarizationSetBy = User
+
+	column RegionAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: RegionAR
+		lineageTag: 8d7c1b6a-a8df-5d72-9d09-c92277558375
+
+		annotation SummarizationSetBy = User
+
+	column UrbanPop
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: UrbanPop
+		lineageTag: 6b289795-5bdf-5e14-ac1e-b80e7bc28fbe
+
+		annotation SummarizationSetBy = User
+
+	column Lat
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Lat
+		lineageTag: 6bcc6d59-6cfb-55a1-8a07-3747e322bbeb
+
+		annotation SummarizationSetBy = User
+
+	column Lon
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Lon
+		lineageTag: 51af4027-65b0-5ced-96fd-7e6027397b4f
+
+		annotation SummarizationSetBy = User
+
+	partition Governorate = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Governorate",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"GovCode", type text}, {"Governorate", type text}, {"GovernorateAR", type text}, {"Region", type text}, {"Population", Int64.Type}, {"UrbanPct", type number}, {"RegionAR", type text}, {"UrbanPop", type number}, {"Lat", type number}, {"Lon", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

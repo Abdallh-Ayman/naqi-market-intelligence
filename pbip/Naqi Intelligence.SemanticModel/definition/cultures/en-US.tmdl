@@ -1,0 +1,315 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "brand.brand": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Brand",
+			          "ConceptualProperty": "Brand"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Channel": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "brand.search_growth": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Brand",
+			          "ConceptualProperty": "Search Growth"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Growth (x)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "searchtrend.interest_2021": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SearchTrend",
+			          "ConceptualProperty": "Interest 2021"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "2021 avg": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "searchtrend.interest_last_12m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "SearchTrend",
+			          "ConceptualProperty": "Interest Last 12M"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Last 12M": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "models.holdout_error": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Models",
+			          "ConceptualProperty": "Holdout Error"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Error": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "models.ensemble_weight": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Models",
+			          "ConceptualProperty": "Ensemble Weight"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Weight": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.forecast_low": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Forecast Low"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Low (1.8% CPI)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.ensemble_forecast": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Ensemble Forecast"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Base (2.5% CPI)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        },
+			        {
+			          "Forecast": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.forecast_high": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Forecast High"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "High (4.5% CPI)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.low_80": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Low 80%"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "80% low": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.high_80": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "High 80%"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "80% high": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.real_2021_prices": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Real (2021 prices)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Real (2021)": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.actual_sar_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Actual (SAR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Actual": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "revenue_q.backtest_sar_m": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Revenue_Q",
+			          "ConceptualProperty": "Backtest (SAR M)"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Backtest": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

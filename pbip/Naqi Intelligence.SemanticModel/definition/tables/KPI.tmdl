@@ -1,0 +1,116 @@
+table KPI
+	lineageTag: be0f176a-2390-5e1e-af35-a971641eac39
+
+	measure 'Total Rev 2025' = CALCULATE ( SELECTEDVALUE ( 'KPI'[Display] ), 'KPI'[Key] = "gmv" )
+		lineageTag: 91c874e8-4a7d-555e-b40c-fa49f7be0aea
+
+	measure 'SLA Rev Share' = CALCULATE ( SELECTEDVALUE ( 'KPI'[Display] ), 'KPI'[Key] = "nongcc" )
+		lineageTag: 3a64513b-4e81-569c-94d3-33e93cb7e24d
+
+	measure 'SLA vs App' = CALCULATE ( SELECTEDVALUE ( 'KPI'[Display] ), 'KPI'[Key] = "slaratio" )
+		lineageTag: 235976b4-f67d-5680-a963-46480b825041
+
+	measure 'SLA On-Time' = CALCULATE ( SELECTEDVALUE ( 'KPI'[Display] ), 'KPI'[Key] = "ontime" )
+		lineageTag: 646348e3-6ec1-5f28-b6d4-63b3866b9d86
+
+	column Page
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Page
+		lineageTag: 432caa49-f54a-56c0-8477-7001224bd343
+
+		annotation SummarizationSetBy = User
+
+	column Ord
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ord
+		lineageTag: a67320a3-2f77-584f-afd8-55828d16e0dd
+
+		annotation SummarizationSetBy = User
+
+	column Key
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Key
+		lineageTag: 1b1004f3-432d-5429-a652-4792c56ef35e
+
+		annotation SummarizationSetBy = User
+
+	column Label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Label
+		lineageTag: d008a662-7cc6-583b-9864-8133c9b414d9
+
+		annotation SummarizationSetBy = User
+
+	column LabelAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: LabelAR
+		lineageTag: 64dc50c4-7460-5096-bdee-0ce70638e277
+
+		annotation SummarizationSetBy = User
+
+	column Value
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Value
+		lineageTag: dd262b24-17c3-5c74-a2f9-651289452197
+
+		annotation SummarizationSetBy = User
+
+	column Display
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Display
+		lineageTag: 6bfad033-4f8a-5afc-a374-6a00f420063c
+
+		annotation SummarizationSetBy = User
+
+	column Sub
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Sub
+		lineageTag: b9f685b8-3b9a-57aa-b3db-6fffadfdfecc
+
+		annotation SummarizationSetBy = User
+
+	column SubAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SubAR
+		lineageTag: 07171ef4-daa7-5005-82fb-72bf6ae93a80
+
+		annotation SummarizationSetBy = User
+
+	column Icon
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Icon
+		lineageTag: cc2da27e-3ffe-53f3-9274-d05f58716ed7
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+		lineageTag: 436f9ae3-3452-5cb7-b434-9cc13b11b68e
+
+		annotation SummarizationSetBy = User
+
+	partition KPI = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="KPI",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Page", type text}, {"Ord", Int64.Type}, {"Key", type text}, {"Label", type text}, {"LabelAR", type text}, {"Value", type number}, {"Display", type text}, {"Sub", type text}, {"SubAR", type text}, {"Icon", type text}, {"Source", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

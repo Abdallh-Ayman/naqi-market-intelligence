@@ -1,0 +1,103 @@
+"""Generate crisp SVG brand/product badges for Naqi products and channels and embed them as data URIs."""
+import base64
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RAW = HERE / "raw" / "logos"
+RAW.mkdir(parents=True, exist_ok=True)
+
+# brand -> (slug, short_mark, subtitle, primary_hex, accent_hex, shape)
+ITEMS = {
+    "Naqi Silver Q": ("naqi-silver-q", "SILVER Q", "7-STAGE RO", "#186F9A", "#4CC3F7", "drop"),
+    "Naqi Black Edition": ("naqi-black-edition", "BLACK", "SMART RO", "#1E293B", "#E2960E", "drop"),
+    "Naqi Digital Plus": ("naqi-digital-plus", "DIGITAL+", "TDS SCREEN", "#2B93C4", "#7CD4FA", "drop"),
+    "Naqi Self-Fill Dispenser": ("naqi-dispenser", "SELF-FILL", "DISPENSER", "#E2960E", "#186F9A", "wave"),
+    "Naqi Deiratna": ("naqi-deiratna", "DEIRATNA", "HOME FILTER", "#8C7A5B", "#E8DCC6", "drop"),
+    "Naqi App & Web": ("naqi-app", "NAQI APP", "DIRECT WEB", "#186F9A", "#4CC3F7", "app"),
+    "Periodic Maintenance": ("naqi-sla", "SLA CARE", "6M FILTER", "#E2960E", "#FFE099", "shield"),
+    "Telesales & WhatsApp": ("naqi-crm", "CRM DESK", "WHATSAPP", "#168A46", "#8CE6A8", "chat"),
+    "Snapchat & TikTok Ads": ("naqi-ads", "SOCIAL ADS", "PAID MEDIA", "#2B93C4", "#E2960E", "bolt"),
+    "Showrooms & B2B": ("naqi-b2b", "RETAIL", "& B2B", "#526D7A", "#BFD3DC", "store"),
+}
+
+
+def make_svg(title: str, sub: str, c1: str, c2: str, shape: str) -> str:
+    if shape == "drop":
+        icon = (
+            f'<path d="M26 10 C26 10 12 27 12 36 a14 14 0 0 0 28 0 C40 27 26 10 26 10Z" fill="{c1}"/>'
+            f'<path d="M16 36 c4 -5 9 -5 13 0 s8 5 10 0" fill="none" stroke="{c2}" stroke-width="2.6" stroke-linecap="round"/>'
+            f'<circle cx="21" cy="28" r="2.2" fill="#FFFFFF" opacity=".65"/>'
+        )
+    elif shape == "wave":
+        icon = (
+            f'<rect x="13" y="9" width="26" height="38" rx="6" fill="{c1}"/>'
+            f'<rect x="17" y="14" width="18" height="12" rx="3" fill="#FFFFFF" opacity=".9"/>'
+            f'<path d="M26 16 c0 0 -3.8 4.4 -3.8 6.4 a3.8 3.8 0 0 0 7.6 0 C29.8 20.4 26 16 26 16Z" fill="{c2}"/>'
+            f'<rect x="20" y="31" width="12" height="2.6" rx="1.3" fill="#FFFFFF" opacity=".8"/>'
+            f'<rect x="18" y="38" width="16" height="5" rx="2" fill="{c2}" opacity=".9"/>'
+        )
+    elif shape == "shield":
+        icon = (
+            f'<path d="M26 9 L41 15 v13 c0 10 -6.4 17 -15 20 c-8.6 -3 -15 -10 -15 -20 V15 Z" fill="{c1}"/>'
+            f'<path d="M19 28 l5 5 l10 -11" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    elif shape == "chat":
+        icon = (
+            f'<path d="M26 10 a16 15 0 0 0 -13.6 22.8 L10 44 l11.8 -3.1 A16 15 0 1 0 26 10Z" fill="{c1}"/>'
+            f'<circle cx="20" cy="25" r="2.4" fill="#FFFFFF"/><circle cx="26" cy="25" r="2.4" fill="#FFFFFF"/>'
+            f'<circle cx="32" cy="25" r="2.4" fill="#FFFFFF"/>'
+        )
+    elif shape == "bolt":
+        icon = (
+            f'<rect x="9" y="10" width="34" height="34" rx="10" fill="{c1}"/>'
+            f'<path d="M28 15 L17 29 h8 l-2 11 l12 -15 h-8 z" fill="{c2}"/>'
+        )
+    elif shape == "store":
+        icon = (
+            f'<rect x="10" y="21" width="32" height="23" rx="3" fill="{c1}"/>'
+            f'<path d="M8 22 L13 11 h26 l5 11 Z" fill="{c2}"/>'
+            f'<rect x="21" y="30" width="10" height="14" rx="1.5" fill="#FFFFFF" opacity=".9"/>'
+        )
+    else:
+        icon = (
+            f'<rect x="9" y="9" width="34" height="34" rx="10" fill="{c1}"/>'
+            f'<path d="M26 15 C26 15 17 25 17 31 a9 9 0 0 0 18 0 C35 25 26 15 26 15Z" fill="#FFFFFF"/>'
+            f'<path d="M19.5 31 c3 -3.5 6.5 -3.5 13 0" fill="none" stroke="{c2}" stroke-width="2.2" stroke-linecap="round"/>'
+        )
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 56" width="210" height="56">'
+        f'{icon}'
+        f'<text x="54" y="29" font-family="Segoe UI,Arial,sans-serif" font-size="18.5" font-weight="800" fill="{c1}" letter-spacing="0.4">{title}</text>'
+        f'<text x="55" y="44" font-family="Segoe UI,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#5B7380" letter-spacing="1.6">{sub}</text>'
+        f'</svg>'
+    )
+
+
+def white(s: str) -> str:
+    s = re.sub(r'fill="(?!none)[^"]*"', 'fill="#FFFFFF"', s)
+    s = re.sub(r'stroke="(?!none)[^"]*"', 'stroke="#FFFFFF"', s)
+    s = re.sub(r'stop-color="[^"]*"', 'stop-color="#FFFFFF"', s)
+    return s
+
+
+def uri(data: bytes, mime: str = "image/svg+xml") -> str:
+    return f"data:{mime};base64," + base64.b64encode(data).decode()
+
+
+out = {}
+for brand, (slug, title, sub, c1, c2, shape) in ITEMS.items():
+    svg = make_svg(title, sub, c1, c2, shape)
+    (RAW / f"{slug}.svg").write_text(svg, encoding="utf-8")
+    out[brand] = {
+        "color": uri(svg.encode("utf-8")),
+        "white": uri(white(svg).encode("utf-8")),
+    }
+
+ts = "// Naqi product & channel SVG badges as data URIs, generated by make_logos.py.\n"
+ts += "export const LOGOS: Record<string, { color: string; white: string }> = " + json.dumps(out) + ";\n"
+(HERE / "visual" / "src").mkdir(parents=True, exist_ok=True)
+(HERE / "visual" / "src" / "logos.ts").write_text(ts, encoding="utf-8")
+print({k: len(v["color"]) for k, v in out.items()}, "total KB", round(len(ts) / 1024, 1))

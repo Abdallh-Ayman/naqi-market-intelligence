@@ -1,0 +1,356 @@
+table Company
+	lineageTag: 22cf5b77-ead9-5a83-97d7-dd521297c1d9
+
+	measure 'Company Name' = SELECTEDVALUE ( 'Company'[Company], "All four lines" )
+		lineageTag: ea60efbc-4f17-508b-8add-79c1347f5491
+
+	measure 'Revenue 2025 (SAR M)' = SUM ( 'Company'[Revenue2025] )
+		formatString: #,0.0
+		lineageTag: 63c9dfab-f67e-54a0-83c1-5ef2437d54a5
+
+	measure 'Forecast 2027 (SAR M)' = SUM ( 'Company'[Forecast2027] )
+		formatString: #,0.0
+		lineageTag: 120c985d-5e07-5d3c-a0eb-f39309ac0d9b
+
+	measure 'Growth 2027' = DIVIDE ( SUM ( 'Company'[Forecast2027] ), SUM ( 'Company'[Forecast2026] ) ) - 1
+		formatString: +0.0%;-0.0%
+		lineageTag: cf1844aa-cf3d-556c-a978-2eeb942186ba
+
+	measure 'Forecast Error' = DIVIDE ( AVERAGE ( 'Company'[EnsembleMAPE] ), 100 )
+		formatString: 0.0%
+		lineageTag: 90d7a008-4368-59ef-b6ac-a56635b5fabe
+
+	measure Confidence = SELECTEDVALUE ( 'Company'[Reliability], "Pick a line" )
+		lineageTag: f300baf9-ba58-55f8-9ef1-b46a39865eca
+
+	measure 'Confidence Color' = SWITCH ( SELECTEDVALUE ( 'Company'[Reliability] ), "High", "#186F9A", "Medium", "#E2960E", "Low", "#C84B31", "#4A626E" )
+		lineageTag: 1e61095e-d18c-5003-bf6c-4bf14bc7e3a7
+
+	measure 'Best Model' = SELECTEDVALUE ( 'Company'[BestModel], "Pick a line" )
+		lineageTag: d1187ffd-be71-5573-9fd2-d66c323eab3b
+
+	measure 'Model Blend' = SELECTEDVALUE ( 'Company'[Blend], "Pick a line" )
+		lineageTag: 2900d631-2515-58b2-9879-42d08c281859
+
+	measure 'Real Growth 2027' = AVERAGE ( 'Company'[RealGrowth2027] )
+		formatString: +0.0%;-0.0%
+		lineageTag: 50560b3f-f37b-5589-b05e-dd1b0932e30e
+
+	measure 'MASE Score' = AVERAGE ( 'Company'[MASE] )
+		formatString: 0.00
+		lineageTag: 358acdd5-09d0-5ea7-a8bb-1f07ee563689
+
+	measure 'Band Coverage' = SELECTEDVALUE ( 'Company'[Coverage], "Pick a line" )
+		lineageTag: 502ef4e4-b36b-5691-92cf-fc99492c94d0
+
+	measure 'Method Note' = SELECTEDVALUE ( 'Company'[MethodNote], "Pick a business line to inspect backtest accuracy." )
+		lineageTag: 0f9ee8c3-fed9-5920-bec4-7f415646a49b
+
+	measure 'Accuracy Note' = "Scoring method: each of the 6 models is refit at rolling cut-offs, predicts the next 4 quarters, and is scored on unseen actuals. Top-3 inverse-MAPE blend builds the ensemble and empirical 80% band."
+		lineageTag: 410d7086-0499-521c-a72d-302b6161bfde
+
+	measure 'Forecast Insight' = SELECTEDVALUE ( 'Company'[InsightEN], "Select a Naqi business line above to view its 2027 SAR forecast, blend weights, and holdout accuracy." )
+		lineageTag: 708e50e0-4577-54b7-98b2-39a0ec22ecb1
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+		sortByColumn: Sort
+		lineageTag: 33a87a13-d145-52a6-87e3-3aae906bbc8b
+
+		annotation SummarizationSetBy = User
+
+	column CompanyAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: CompanyAR
+		lineageTag: ad49bf62-af5f-5cf3-af0d-be4850faf689
+
+		annotation SummarizationSetBy = User
+
+	column Ticker
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Ticker
+		lineageTag: ba048ce3-efb8-50d7-93b8-c40ce4c8fe70
+
+		annotation SummarizationSetBy = User
+
+	column Segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Segment
+		lineageTag: 4ffd92eb-151c-5032-b1c4-0172c60385e0
+
+		annotation SummarizationSetBy = User
+
+	column SegmentAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: SegmentAR
+		lineageTag: f51ef174-0cbc-5a95-a5e9-0a7c45345392
+
+		annotation SummarizationSetBy = User
+
+	column Revenue2025
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Revenue2025
+		lineageTag: 3e430327-314c-5c6e-988a-64c60f99250f
+
+		annotation SummarizationSetBy = User
+
+	column Forecast2026
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast2026
+		lineageTag: a450624e-854c-55df-9d36-6f2ea26cc68c
+
+		annotation SummarizationSetBy = User
+
+	column Forecast2027
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast2027
+		lineageTag: 9b4b2998-382d-5529-82a3-fbd239eb316c
+
+		annotation SummarizationSetBy = User
+
+	column Growth2026
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Growth2026
+		lineageTag: 038b1edf-910b-5dd1-baf5-69c19c476410
+
+		annotation SummarizationSetBy = User
+
+	column Growth2027
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Growth2027
+		lineageTag: e1370164-86db-52e4-89a0-83c646a3e0fa
+
+		annotation SummarizationSetBy = User
+
+	column Revenue2025USD
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Revenue2025USD
+		lineageTag: 53af6299-62d2-5840-8c6d-bc2b2b7abc1e
+
+		annotation SummarizationSetBy = User
+
+	column Forecast2027USD
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast2027USD
+		lineageTag: a51f5d42-c99c-58fc-b3d6-ac0d87dc9c79
+
+		annotation SummarizationSetBy = User
+
+	column EnsembleMAPE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: EnsembleMAPE
+		lineageTag: 7f63ae6a-c4d6-5f63-b669-eaa4c2503df8
+
+		annotation SummarizationSetBy = User
+
+	column BestModel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: BestModel
+		lineageTag: 15ccdc83-213a-5c9e-a62c-d50285a2e6ab
+
+		annotation SummarizationSetBy = User
+
+	column BestModelMAPE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: BestModelMAPE
+		lineageTag: 5f4f5a6f-12a8-519a-80a6-53c1bfd4b516
+
+		annotation SummarizationSetBy = User
+
+	column Blend
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Blend
+		lineageTag: 47c53e77-a6ce-5e01-9246-aaf6143ec0f1
+
+		annotation SummarizationSetBy = User
+
+	column Reliability
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Reliability
+		lineageTag: 5a7ca4a2-7b58-5e77-93b6-9d22250d2ea3
+
+		annotation SummarizationSetBy = User
+
+	column ReliabilityAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ReliabilityAR
+		lineageTag: 4a3da983-198f-5b05-a5f8-7da9882a2b51
+
+		annotation SummarizationSetBy = User
+
+	column InsightEN
+		dataType: string
+		summarizeBy: none
+		sourceColumn: InsightEN
+		lineageTag: 78825c1b-03df-5d95-b6a0-69f9cab2cc1d
+
+		annotation SummarizationSetBy = User
+
+	column InsightAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: InsightAR
+		lineageTag: 3da9a973-b437-5cff-94db-f748df53fde2
+
+		annotation SummarizationSetBy = User
+
+	column Sort
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Sort
+		lineageTag: 1a6f7a1d-e046-51af-8ebe-5b7ba6298a06
+
+		annotation SummarizationSetBy = User
+
+	column RealGrowth2027
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RealGrowth2027
+		lineageTag: 80cb70f1-2105-5e22-950e-1c4514deb62f
+
+		annotation SummarizationSetBy = User
+
+	column InflationPart
+		dataType: double
+		summarizeBy: none
+		sourceColumn: InflationPart
+		lineageTag: eae434ff-b812-5fbd-ac57-d0ad0db6381e
+
+		annotation SummarizationSetBy = User
+
+	column Forecast2027Low
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast2027Low
+		lineageTag: 3404b873-5fde-59a1-a559-0ac3f4359603
+
+		annotation SummarizationSetBy = User
+
+	column Forecast2027High
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast2027High
+		lineageTag: 44ee56f0-3685-55de-af5d-532ec6606c46
+
+		annotation SummarizationSetBy = User
+
+	column MASE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: MASE
+		lineageTag: b95ad616-ac49-554e-bfab-e2b7589bb306
+
+		annotation SummarizationSetBy = User
+
+	column CoverageIn
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CoverageIn
+		lineageTag: 8c4df128-8590-5eb4-8c21-125a583beead
+
+		annotation SummarizationSetBy = User
+
+	column CoverageN
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: CoverageN
+		lineageTag: 8d347224-eea1-5799-9173-c464d2bc525d
+
+		annotation SummarizationSetBy = User
+
+	column Coverage
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Coverage
+		lineageTag: 8a31a3bf-7b6b-5f78-864c-a40b16fc8772
+
+		annotation SummarizationSetBy = User
+
+	column ErrH1
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ErrH1
+		lineageTag: 1c56426b-c833-5e3f-a56d-378ae077c396
+
+		annotation SummarizationSetBy = User
+
+	column ErrH2
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ErrH2
+		lineageTag: 47561636-d09e-5cda-bad3-cdbdf3fd6529
+
+		annotation SummarizationSetBy = User
+
+	column ErrH3
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ErrH3
+		lineageTag: 656177de-bd25-5393-8b9a-3038f3ecf259
+
+		annotation SummarizationSetBy = User
+
+	column ErrH4
+		dataType: double
+		summarizeBy: none
+		sourceColumn: ErrH4
+		lineageTag: 7836b995-4472-5733-a203-539fa622a7a6
+
+		annotation SummarizationSetBy = User
+
+	column BacktestMAPE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: BacktestMAPE
+		lineageTag: 9ebae54e-97e5-5cce-b4ce-7efad39a436e
+
+		annotation SummarizationSetBy = User
+
+	column RealMethodMAPE
+		dataType: double
+		summarizeBy: none
+		sourceColumn: RealMethodMAPE
+		lineageTag: dab8a1db-1e59-597f-815f-67d80813c4d4
+
+		annotation SummarizationSetBy = User
+
+	column MethodNote
+		dataType: string
+		summarizeBy: none
+		sourceColumn: MethodNote
+		lineageTag: 789dd1d7-dda3-5445-a0ce-639985fd853b
+
+		annotation SummarizationSetBy = User
+
+	partition Company = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Company",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Company", type text}, {"CompanyAR", type text}, {"Ticker", type text}, {"Segment", type text}, {"SegmentAR", type text}, {"Revenue2025", type number}, {"Forecast2026", type number}, {"Forecast2027", type number}, {"Growth2026", type number}, {"Growth2027", type number}, {"Revenue2025USD", type number}, {"Forecast2027USD", type number}, {"EnsembleMAPE", type number}, {"BestModel", type text}, {"BestModelMAPE", type number}, {"Blend", type text}, {"Reliability", type text}, {"ReliabilityAR", type text}, {"InsightEN", type text}, {"InsightAR", type text}, {"Sort", Int64.Type}, {"RealGrowth2027", type number}, {"InflationPart", type number}, {"Forecast2027Low", type number}, {"Forecast2027High", type number}, {"MASE", type number}, {"CoverageIn", Int64.Type}, {"CoverageN", Int64.Type}, {"Coverage", type text}, {"ErrH1", type number}, {"ErrH2", type number}, {"ErrH3", type number}, {"ErrH4", type number}, {"BacktestMAPE", type number}, {"RealMethodMAPE", type number}, {"MethodNote", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

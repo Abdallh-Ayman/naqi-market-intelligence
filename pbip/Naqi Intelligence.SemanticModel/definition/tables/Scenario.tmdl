@@ -1,0 +1,57 @@
+table Scenario
+	lineageTag: 1d3750de-7e40-57ab-8842-489553e88658
+
+	column Scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario
+		sortByColumn: Ord
+		lineageTag: 5c63afd4-9f8e-5909-b807-95088a3ca449
+
+		annotation SummarizationSetBy = User
+
+	column Ord
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ord
+		lineageTag: ab980f23-2451-5ea7-9381-0926438b2af5
+
+		annotation SummarizationSetBy = User
+
+	column Inflation
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Inflation
+		lineageTag: 5d10d1e5-1f83-55cb-8460-5ce91b0dc7e9
+
+		annotation SummarizationSetBy = User
+
+	column FX2027
+		dataType: double
+		summarizeBy: none
+		sourceColumn: FX2027
+		lineageTag: dd5a5cc7-ce2c-56d5-9450-7217bd378561
+
+		annotation SummarizationSetBy = User
+
+	column Note
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Note
+		lineageTag: eaaeaf00-ca69-5a84-8570-ea73f15038f7
+
+		annotation SummarizationSetBy = User
+
+	partition Scenario = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Scenario",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Scenario", type text}, {"Ord", Int64.Type}, {"Inflation", type number}, {"FX2027", type number}, {"Note", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

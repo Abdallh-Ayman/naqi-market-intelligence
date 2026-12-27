@@ -1,0 +1,40 @@
+table Sources
+	lineageTag: b5e4e791-9991-5494-ae36-8fc00a4ca469
+
+	column Id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Id
+		lineageTag: 2a742a92-1262-5f18-ae69-19baa4e225f4
+
+		annotation SummarizationSetBy = User
+
+	column Title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Title
+		lineageTag: e46c6947-638e-5743-ba60-1087f9058151
+
+		annotation SummarizationSetBy = User
+
+	column URL
+		dataType: string
+		summarizeBy: none
+		sourceColumn: URL
+		lineageTag: 5506a5c5-79b9-5f12-be53-1693f57175bf
+
+		annotation SummarizationSetBy = User
+
+	partition Sources = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Sources",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Id", type text}, {"Title", type text}, {"URL", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

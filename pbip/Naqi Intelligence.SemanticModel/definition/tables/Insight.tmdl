@@ -1,0 +1,75 @@
+table Insight
+	lineageTag: 835df5c0-b171-5a8a-bb4b-22a72eaa27c4
+
+	measure 'Channel Insight' = CALCULATE ( SELECTEDVALUE ( 'Insight'[Title] ) & ". " & SELECTEDVALUE ( 'Insight'[Body] ), 'Insight'[Page] = "delivery", 'Insight'[Ord] = 1 )
+		lineageTag: 1427ec9f-f308-57a3-b60f-483a9d18937c
+
+	column Page
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Page
+		lineageTag: b35cc3b7-e445-5b9e-baaa-4f7c8eddcf70
+
+		annotation SummarizationSetBy = User
+
+	column Ord
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Ord
+		lineageTag: 37486ec4-6437-51ff-be19-18b6dd53b27d
+
+		annotation SummarizationSetBy = User
+
+	column Title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Title
+		lineageTag: 781c5baa-9c57-5006-80ee-6870bae726c1
+
+		annotation SummarizationSetBy = User
+
+	column TitleAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: TitleAR
+		lineageTag: 0bd6aecc-8218-526f-920e-c82fde9f1e36
+
+		annotation SummarizationSetBy = User
+
+	column Body
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Body
+		lineageTag: 469ea947-6e46-51a1-aa33-8ab93d68a271
+
+		annotation SummarizationSetBy = User
+
+	column BodyAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: BodyAR
+		lineageTag: 7166f3b2-7090-58cc-b781-1fc10b6a7d7a
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Source
+		lineageTag: 1da1b01e-9c79-5300-9a58-31fac43b7c4d
+
+		annotation SummarizationSetBy = User
+
+	partition Insight = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Insight",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Page", type text}, {"Ord", Int64.Type}, {"Title", type text}, {"TitleAR", type text}, {"Body", type text}, {"BodyAR", type text}, {"Source", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

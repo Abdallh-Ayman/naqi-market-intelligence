@@ -1,0 +1,99 @@
+table SearchTrend
+	lineageTag: e4e39dbd-58be-5a90-94f1-f980bddeff26
+
+	measure 'Search Interest' = SUM ( SearchTrend[Interest] )
+		formatString: 0
+		lineageTag: f92ddb84-46a3-5445-96dd-e1b0da12b018
+
+	measure 'Share of Search' =
+			VAR cat = SELECTEDVALUE ( Brand[Category] )
+			VAR b = CALCULATE ( SUM ( SearchTrend[Interest] ), SearchTrend[Last12M] = TRUE () )
+			VAR c = CALCULATE ( SUM ( SearchTrend[Interest] ), SearchTrend[Last12M] = TRUE (), REMOVEFILTERS ( Brand ), Brand[Category] = cat )
+			RETURN DIVIDE ( b, c )
+		formatString: 0.0%
+		lineageTag: 89e94965-b486-5b1b-9559-0dc0006797d6
+
+	measure 'Interest 2021' = CALCULATE ( AVERAGE ( SearchTrend[Interest] ), YEAR ( SearchTrend[Month] ) = 2021 )
+		formatString: 0.0
+		lineageTag: ee7522c2-a3d1-5c98-b4a8-84048c5532c1
+
+	measure 'Interest Last 12M' = CALCULATE ( AVERAGE ( SearchTrend[Interest] ), SearchTrend[Last12M] = TRUE () )
+		formatString: 0.0
+		lineageTag: 75e5bdd5-2ba3-55f9-bb7b-4f12d49c0ec0
+
+	measure Event =
+			VAR c = SELECTEDVALUE ( Brand[Category] )
+			RETURN SWITCH ( c, "Water Purifiers", SELECTEDVALUE ( Months[EventCola] ), "After-Sales & Channels", SELECTEDVALUE ( Months[EventApps] ) )
+		lineageTag: d83c7c6e-e2ef-5279-ba9a-f138dd69afb9
+
+	measure 'Brand Color' = SELECTEDVALUE ( Brand[Tone], "#186F9A" )
+		lineageTag: 3507eb6f-2321-5fa2-872f-f0e3219e81ad
+
+	measure 'SLA Interest' = CALCULATE ( [Search Interest], Brand[Brand] = "Periodic Maintenance" )
+		formatString: 0
+		lineageTag: 27c4c844-0f04-50c4-ae48-a0b9cb9b019f
+
+	measure 'Trend Value' =
+			VAR m = SELECTEDVALUE ( 'TrendMetric'[Ord], 1 )
+			VAR base2021 = CALCULATE ( AVERAGE ( SearchTrend[Interest] ), REMOVEFILTERS ( Months ), YEAR ( SearchTrend[Month] ) = 2021 )
+			RETURN SWITCH ( m,
+			    1, [Search Interest],
+			    2, DIVIDE ( [Search Interest], base2021 ) * 100,
+			    3, DIVIDE ( [Search Interest], CALCULATE ( [Search Interest], ALLEXCEPT ( Brand, Brand[Category] ) ) ) * 100 )
+		formatString: 0
+		lineageTag: aefaed8e-f265-5aba-a7d5-2335afe23f51
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+		lineageTag: f553789a-5949-5678-9cb3-d4bf58507181
+
+		annotation SummarizationSetBy = User
+
+	column Brand
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Brand
+		lineageTag: 3264687a-1ca9-52ed-b2d0-b27a4837516f
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Category
+		lineageTag: 639c559b-48fd-59f2-b27c-ed05c849187f
+
+		annotation SummarizationSetBy = User
+
+	column Interest
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Interest
+		lineageTag: 99435abe-3a68-56f8-9410-1286a2880044
+
+		annotation SummarizationSetBy = User
+
+	column Last12M
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: Last12M
+		lineageTag: 067ab052-86e0-558f-9597-c24ee005dec7
+
+		annotation SummarizationSetBy = User
+
+	partition SearchTrend = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="SearchTrend",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Month", type date}, {"Brand", type text}, {"Category", type text}, {"Interest", Int64.Type}, {"Last12M", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

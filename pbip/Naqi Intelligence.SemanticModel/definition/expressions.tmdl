@@ -1,0 +1,4 @@
+expression XlsxPath = "https://raw.githubusercontent.com/Abdallh-Ayman/naqi-market-intelligence/main/data/Naqi_Market_Intelligence_2026.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 82a3b2f7-9842-5251-afcf-48c0fba8eae7
+
+	annotation PBI_ResultType = Text

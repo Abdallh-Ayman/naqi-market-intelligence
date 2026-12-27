@@ -1,0 +1,73 @@
+table Months
+	lineageTag: 1feccd4d-c3a1-5770-a89a-0de0cdb0613d
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: Month
+		lineageTag: 408d0b1a-a7b7-5493-b8c4-386f145d5177
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Year
+		lineageTag: 5aecae39-8d42-516f-945c-0f26ade87721
+
+		annotation SummarizationSetBy = User
+
+	column MonthLabel
+		dataType: string
+		summarizeBy: none
+		sourceColumn: MonthLabel
+		lineageTag: 126ce3e3-437e-5176-b2ae-3f3184c9653f
+
+		annotation SummarizationSetBy = User
+
+	column EventCola
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EventCola
+		lineageTag: 03d5f57a-e080-5320-a7cf-81e80d6762a3
+
+		annotation SummarizationSetBy = User
+
+	column EventColaAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EventColaAR
+		lineageTag: 65309e7e-4a96-559b-94cf-b552ac57c133
+
+		annotation SummarizationSetBy = User
+
+	column EventApps
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EventApps
+		lineageTag: 9beb0df1-303a-5218-aa2a-1194e311d5e1
+
+		annotation SummarizationSetBy = User
+
+	column EventAppsAR
+		dataType: string
+		summarizeBy: none
+		sourceColumn: EventAppsAR
+		lineageTag: 68bc8ba1-38af-5f0c-a17d-8b7718cef86e
+
+		annotation SummarizationSetBy = User
+
+	partition Months = m
+		mode: import
+		source =
+				let
+				    Bytes = if Text.StartsWith(XlsxPath, "http") then Web.Contents(XlsxPath) else File.Contents(XlsxPath),
+				    Source = Excel.Workbook(Bytes, null, true),
+				    Data = Source{[Item="Months",Kind="Sheet"]}[Data],
+				    Promoted = Table.PromoteHeaders(Data, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"Month", type date}, {"Year", Int64.Type}, {"MonthLabel", type text}, {"EventCola", type text}, {"EventColaAR", type text}, {"EventApps", type text}, {"EventAppsAR", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

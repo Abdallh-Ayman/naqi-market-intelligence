@@ -1,0 +1,26 @@
+# Secrets & local env (NEVER commit API keys)
+.env
+*.env
+!.env.example
+backend/.env
+
+# Runtime SQLite trace log & caches
+backend/traces.db
+backend/traces.db-*
+*.db
+*.sqlite*
+
+# Power BI Desktop local cache & machine-specific settings
+**/.pbi/
+pbip/*.xlsx
+
+# Node & custom visual build artifacts
+**/node_modules/
+visual/.tmp/
+visual/dist/
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
